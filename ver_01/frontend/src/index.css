@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --glow-cyan:    0 0 20px rgba(0,212,255,0.4);
+    --glow-emerald: 0 0 20px rgba(0,255,157,0.4);
+    --glow-rose:    0 0 20px rgba(255,77,109,0.4);
+    --glow-amber:   0 0 20px rgba(255,184,0,0.4);
+    color-scheme: dark;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-void text-body font-ui antialiased;
+    overflow: hidden;
+    height: 100vh;
+  }
+
+  ::-webkit-scrollbar        { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track  { background: transparent; }
+  ::-webkit-scrollbar-thumb  { @apply bg-subtle rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-muted; }
+
+  ::selection { background: rgba(0,212,255,0.3); color: #e6edf3; }
+}
+
+@layer components {
+  .glow-cyan    { box-shadow: var(--glow-cyan); }
+  .glow-emerald { box-shadow: var(--glow-emerald); }
+  .glow-rose    { box-shadow: var(--glow-rose); }
+  .glow-amber   { box-shadow: var(--glow-amber); }
+
+  .scanline {
+    position: relative;
+    overflow: hidden;
+  }
+  .scanline::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .panel {
+    @apply bg-panel border border-border rounded-lg overflow-hidden;
+  }
+
+  .tag-tls      { @apply text-xs font-mono px-2 py-0.5 rounded bg-cyan-dim text-cyan border border-cyan/30; }
+  .tag-plain    { @apply text-xs font-mono px-2 py-0.5 rounded bg-emerald-dim text-emerald border border-emerald/30; }
+  .tag-both     { @apply text-xs font-mono px-2 py-0.5 rounded bg-violet-dim text-violet border border-violet/30; }
+  .tag-method   { @apply text-xs font-mono px-2 py-0.5 rounded font-bold; }
+
+  .status-2xx   { @apply text-emerald; }
+  .status-3xx   { @apply text-cyan; }
+  .status-4xx   { @apply text-amber; }
+  .status-5xx   { @apply text-rose; }
+
+  .flow-row {
+    @apply flex items-center gap-3 px-3 py-2 border-b border-border/50 cursor-pointer
+           transition-all duration-150 text-sm font-mono
+           hover:bg-surface hover:border-cyan/20;
+  }
+  .flow-row.active {
+    @apply bg-surface border-l-2 border-l-cyan;
+  }
+
+  .btn {
+    @apply px-3 py-1.5 rounded text-sm font-ui font-medium transition-all duration-150
+           border border-border hover:border-faint active:scale-95;
+  }
+  .btn-primary {
+    @apply btn bg-cyan text-void border-cyan hover:bg-cyan/90 hover:shadow-[0_0_12px_rgba(0,212,255,0.4)];
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-faint hover:bg-surface hover:text-body;
+  }
+
+  .kbd {
+    @apply inline-flex items-center px-1.5 py-0.5 text-xs font-mono
+           bg-surface border border-border rounded text-muted;
+  }
+}
+
+@layer utilities {
+  .text-gradient-cyan {
+    background: linear-gradient(135deg, #00d4ff 0%, #00ff9d 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .text-gradient-rose {
+    background: linear-gradient(135deg, #ff4d6d 0%, #bf5af2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .animate-in { animation: fadeIn 0.15s ease-out; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideInRight {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  .slide-in { animation: slideInRight 0.2s ease-out; }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0; }
+  }
+  .cursor-blink { animation: blink 1s step-end infinite; }
+}

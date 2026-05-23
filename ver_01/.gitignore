@@ -1,0 +1,21 @@
+# Generated certs
+certs/
+
+# Go
+backend/vendor/
+backend/*.exe
+backend/tlsvision
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# Env
+.env
+
+# Docker volumes
+postgres_data/
+
+# OS
+.DS_Store
+*.swp
