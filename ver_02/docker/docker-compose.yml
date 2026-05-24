@@ -1,0 +1,59 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tlsvision-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tlsvision
+      POSTGRES_PASSWORD: tlsvision
+      POSTGRES_DB: tlsvision
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tlsvision"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: tlsvision-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_USER: tlsvision
+      POSTGRES_PASSWORD: tlsvision
+      POSTGRES_DB: tlsvision
+    ports:
+      - "3001:3001"   # API + WebSocket
+      - "8443:8443"   # TLS Server A
+      - "9443:9443"   # TLS Server B
+      - "8080:8080"   # Plaintext Server A
+      - "9080:9080"   # Plaintext Server B
+    volumes:
+      - certs_data:/app/certs
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile.frontend
+    container_name: tlsvision-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  postgres_data:
+  certs_data:

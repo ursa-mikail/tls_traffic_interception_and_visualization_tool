@@ -1,0 +1,25 @@
+FROM golang:1.22-alpine AS builder
+
+RUN apk add --no-cache git ca-certificates gcc musl-dev
+
+WORKDIR /src
+
+COPY backend/go.mod ./
+RUN go mod download 2>/dev/null || true
+
+COPY backend/ .
+RUN go mod tidy && \
+    CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /app/tlsvision ./cmd/server
+
+# ── Runtime ───────────────────────────────────────────────────────────────────
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata
+
+WORKDIR /app
+COPY --from=builder /app/tlsvision .
+COPY backend/migrations/ ./migrations/
+
+EXPOSE 3001 8080 8443 9080 9443
+
+CMD ["./tlsvision"]
